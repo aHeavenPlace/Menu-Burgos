@@ -2,7 +2,7 @@
 (function () {
   "use strict";
 
-  const WHATSAPP_NUMBER = "573023722712";
+  const WHATSAPP_NUMBER = "573195220313";
   const ORDER_STORAGE_KEY = "burgos-order-v1";
   const BUSINESS = {
     hoursLabel: "Lun–Jue 6:00 p.m.–10:30 p.m. · Vie–Dom y festivos 6:00 p.m.–11:00 p.m.",
@@ -1348,7 +1348,16 @@
     if (i >= 0) openOrderFlow(i);
   };
 
+  const syncHeaderHeight = () => {
+    const hdr = document.querySelector(".hdr");
+    if (hdr) {
+      document.documentElement.style.setProperty("--hdr-h", `${hdr.offsetHeight}px`);
+    }
+  };
+
   /* ---------- INIT ---------- */
+  syncHeaderHeight();
+  window.addEventListener("resize", syncHeaderHeight, { passive: true });
   loadOrder();
   updateFab();
   syncHours();
