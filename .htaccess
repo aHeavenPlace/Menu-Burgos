@@ -1,0 +1,25 @@
+# ============================================================================
+# Cache Control — Burgos Gastro House
+# Prevents stale server / browser cache from hiding deploys.
+# ============================================================================
+
+<IfModule mod_expires.c>
+    ExpiresActive Off
+</IfModule>
+
+<IfModule mod_headers.c>
+
+    # --- HTML, CSS, JS, JSON, XML, SVG: siempre verificar versión ---
+    <FilesMatch "\.(html|htm|css|js|json|xml|svg)$">
+        Header set Cache-Control "no-cache, no-store, must-revalidate, max-age=0"
+        Header set Pragma "no-cache"
+        Header set Expires "0"
+    </FilesMatch>
+
+    # --- Imágenes, fuentes y favicon: cache largo (no cambian seguido) ---
+    <FilesMatch "\.(ico|png|jpg|jpeg|gif|webp|svg|bmp|ttf|woff|woff2|eot)$">
+        Header set Cache-Control "max-age=2592000, public, immutable"
+        Header set Expires "2592000"
+    </FilesMatch>
+
+</IfModule>
