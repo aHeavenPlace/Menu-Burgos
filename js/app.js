@@ -140,17 +140,17 @@
           tag: "GANADORA DEL BURGER MASTER 2026",
           img: "img/hamburguesas/Imperial3.webp",
           desc: "<strong>Ganadora del Burger Master 2026</strong><br>- Pan brioche sellado con mantequilla<br>- 150gr de carne al carbón<br>- Dip de queso de hoja y parmesano<br>- Mermelada de tomate aromatizada con romero<br>- Bocaditos de panceta ahumada<br>- Cebolla crispy<br>- Salsa alemana<br>- Lechuga romana",
-          sizes: sizes("$34.000", "$42.500")
+          sizes: sizes("$35.000", "$45.000")
         }),
         reg({
           n: "02",
           name: "SIBARITA",
           price: "$35.000",
-          tag: " GANADORA DEL BURGER MASTER 2025",
+          tag: "GANADORA DEL BURGER MASTER 2025",
           warningTag: "CONTIENE MANÍ",
           img: "img/hamburguesas/Sibarita.webp",
           desc: "<strong>Ganadora del Burger Master 2025</strong><br>150g de carne al carbón, tiras de pechuga con pesto italiano, cheddar y mozzarella, tocineta ahumada, pimentones asados caramelizados, vegetales frescos, tomate, lechuga romana y pan brioche asado en mantequilla.",
-          sizes: sizes("$34.000", "$42.500")
+          sizes: sizes("$35.000", "$45.000")
         }),
         reg({
           n: "03",
@@ -158,15 +158,15 @@
           price: "$32.000",
           img: "img/hamburguesas/Pulled.webp",
           desc: "Pan brioche, 150g carne al carbón, dip de queso de hoja y parmesano, pulled pork en BBQ acevichado, aros de cebolla crujientes, tomate y lechuga romana.",
-          sizes: sizes("$31.000", "$39.500")
+          sizes: sizes("$32.000", "$42.000")
         }),
         reg({
           n: "04",
           name: "BURGOS TRUFFEL",
-          price: "$31.00",
+          price: "$31.000",
           img: "img/hamburguesas/Truffel.webp",
           desc: "Pan brioche, carne al carbón, pollo en crema de trufa, tocineta ahumada, mezcla de quesos, cebolla fresca, lechuga romana y tomate fresco.",
-          sizes: sizes("$28.900", "$37.400")
+          sizes: sizes("$31.000", "$41.000")
         }),
         reg({
           n: "05",
@@ -174,7 +174,7 @@
           price: "$28.000",
           img: "img/hamburguesas/Pampa.webp",
           desc: "Pan brioche, carne al carbón, chorizo a la parrilla, queso cheddar, champiñones salteados al orégano, tomate fresco y lechuga romana.",
-          sizes: sizes("$25.900", "$34.400")
+          sizes: sizes("$28.000", "$38.000")
         }),
         reg({
           n: "06",
@@ -182,7 +182,7 @@
           price: "$27.000",
           img: "img/hamburguesas/Onion.webp",
           desc: "Pan brioche, carne al carbón, 2 tocinetas ahumadas, mezcla de quesos, aros de cebolla apanados, BBQ de cerveza negra y chipotle, lechuga romana y tomate fresco.",
-          sizes: sizes("$25.500", "$34.000")
+          sizes: sizes("$27.000", "$37.000")
         }),
         reg({
           n: "07",
@@ -190,7 +190,7 @@
           price: "$27.000",
           img: "img/hamburguesas/Santera.webp",
           desc: "Pan brioche, carne al carbón, mermelada de chorizo en reducción de panela, queso campesino, cebolla fresca, tomate fresco y lechuga romana.",
-          sizes: sizes("$24.900", "$33.400")
+          sizes: sizes("$27.000", "$37.000")
         }),
         reg({
           n: "08",
@@ -198,7 +198,7 @@
           price: "$24.000",
           img: "img/hamburguesas/Clasic.webp",
           desc: "Pan brioche, carne al carbón, tocineta ahumada, mezcla de quesos, tomate, lechuga romana y opción a elegir.",
-          sizes: sizes("$21.900", "$30.400"),
+          sizes: sizes("$24.000", "$34.000"),
           choices: [
             {
               id: "topping",
@@ -604,8 +604,10 @@
     const i = idxOf(it);
     return `<div class="bcard" data-anim data-action="detail" data-i="${i}" role="button" tabindex="0">
       <span class="num">${escapeHtml(it.n)}</span>
-      ${it.warningTag ? `<span class="tag tag-warning">${escapeHtml(it.warningTag)}</span>` : ""}
-      ${it.tag ? `<span class="tag">${escapeHtml(it.tag)}</span>` : ""}
+      ${(it.warningTag || it.tag) ? `<div class="bcard-tags">
+        ${it.tag ? `<span class="tag">${escapeHtml(it.tag)}</span>` : ""}
+        ${it.warningTag ? `<span class="tag tag-warning">${escapeHtml(it.warningTag)}</span>` : ""}
+      </div>` : ""}
       <div class="ph">${mediaHTML(it.img, it.name)}</div>
       <div class="ticket"></div>
       <div class="p-5">
@@ -825,8 +827,26 @@
 
   /* ---------- MODAL ---------- */
   const setModalWide = (wide) => modal.classList.toggle("wide", Boolean(wide));
+  let overlayHistoryActive = false;
+
+  const hasOpenOverlay = () => modal.classList.contains("on") || mnav.classList.contains("open");
+
+  const openOverlayHistoryEntry = () => {
+    if (overlayHistoryActive) return;
+    const state = history.state && typeof history.state === "object" ? history.state : {};
+    history.pushState({ ...state, burgosOverlay: true }, "", location.href);
+    overlayHistoryActive = true;
+  };
+
+  const closeOverlayHistoryEntry = () => {
+    if (overlayHistoryActive && !hasOpenOverlay()) {
+      overlayHistoryActive = false;
+      history.back();
+    }
+  };
 
   const openModalShell = () => {
+    openOverlayHistoryEntry();
     lastFocus = document.activeElement;
     document.body.classList.add("modal-active");
     modal.classList.add("on");
@@ -842,6 +862,7 @@
     modal.classList.remove("wide");
     document.body.classList.remove("modal-active");
     document.body.style.overflow = "";
+    closeOverlayHistoryEntry();
     draftConfig = null;
     if (lastFocus && typeof lastFocus.focus === "function") {
       try {
@@ -1195,22 +1216,31 @@
   }
 
   function openM() {
+    openOverlayHistoryEntry();
     mnav.classList.remove("closed");
     mnav.classList.add("open");
     document.body.style.overflow = "hidden";
     burgerBtn.setAttribute("aria-expanded", "true");
   }
-  function closeM() {
+  function closeM(preserveHistory) {
     mnav.classList.add("closed");
     mnav.classList.remove("open");
     document.body.style.overflow = "";
     burgerBtn.setAttribute("aria-expanded", "false");
+    if (!preserveHistory) closeOverlayHistoryEntry();
   }
   burgerBtn.setAttribute("aria-expanded", "false");
   burgerBtn.setAttribute("aria-controls", "mnav");
   burgerBtn.addEventListener("click", openM);
-  mnavClose.addEventListener("click", closeM);
-  document.querySelectorAll(".nav-m").forEach((a) => a.addEventListener("click", closeM));
+  mnavClose.addEventListener("click", () => closeM());
+  document.querySelectorAll(".nav-m").forEach((a) => a.addEventListener("click", () => closeM(true)));
+
+  window.addEventListener("popstate", () => {
+    if (!overlayHistoryActive) return;
+    overlayHistoryActive = false;
+    if (modal.classList.contains("on")) cerrarModal();
+    if (mnav.classList.contains("open")) closeM();
+  });
 
   /* ---------- MARQUEE ---------- */
   (function () {
