@@ -25,7 +25,39 @@ python3 -m http.server 8000
 ## Despliegue
 
 - GitHub Pages automático vía `.github/workflows/static.yml` (push a `main`).
-- También se sirve en Hostinger; el `.htaccess` lo rige la cache (ver arriba).
+- También se sirve en Hostinger; el `.htaccess` lo rige la cache (ver abajo).
+
+### Cache / Versionado
+
+> Hito: los cambios solo se ven al instante si se controla la caché (servidor
+> y navegador) y se fuerza la recarga de assets (URLs vinculadas).
+
+#### `.htaccess` (reglas del servidor)
+El `.htaccess` en la raíz define:
+
+- `HTML, CSS, JS, JSON, XML, SVG` → `Cache-Control: no-cache, no-store, must-revalidate`
+- `Imágenes, fuentes, favicon` → `Cache-Control: max-age=2592000, public, immutable`
+  (no cambian seguido, por eso pueden cachear 30 días)
+
+#### Versionado de assets (HTML plano)
+Como el proyecto no usa bundler (Vite/Webpack), cada recurso copia una URL
+única. Para que el navegador cargue siempre la última versión, las referencias
+incluyen un query string `?v=`:
+
+```html
+<link rel="stylesheet" href="css/style.css?v=1.0.2">
+<script src="js/app.js?v=1.0.2"></script>
+```
+
+#### Convención de versionado
+Cada vez que subas cambios, incrementa la versión en `?v=`:
+
+- `1.0.2` → `1.0.3` → `1.0.4` …
+- Con bundler (Vite/React) esto ya lo hace el build automáticamente con hashes.
+  Aquí (HTML plano) hay que actualizar a mano.
+
+> Puedes verificar en local: DevTools → Network → “Disable cache” (pestaña
+> Network). Cuando el navegador recargue, cada recurso se descargará nuevo.
 
 ## Estructura
 
