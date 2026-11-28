@@ -1720,8 +1720,8 @@ footer {
 
 #tabs {
     position: sticky;
-    top: 0;
-    z-index: 1000;
+    top: var(--hdr-h, 62px);
+    z-index: 40;
 
     background: rgba(12, 10, 9, 0.96);
     backdrop-filter: blur(12px);
